@@ -199,6 +199,8 @@ def nodes_to_html(nodes):
             node = current_nodes.pop(0)
 
             if type(node) is dict:
+                html_content.append(escape(node))
+            else:
                 tags_stack.append(node['tag'])
 
                 attrs = node.get('attrs')
@@ -219,8 +221,6 @@ def nodes_to_html(nodes):
                 children = node.get('children', [])
                 stack.append(current_nodes)
                 current_nodes = children
-            else:
-                html_content.append(escape(node))
 
         if not current_nodes:
             if tags_stack:
