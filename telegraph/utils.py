@@ -131,51 +131,52 @@ def clear_whitespace_nodes(nodes, last_text_node=None):
     :type last_text_node: basestring
     :return: list
     """
-    # TODO: probably possible to move to html parser
-
-    stack = []
-    current_nodes = nodes[:]
-
-    new_nodes = []
-    new_children = new_nodes
-
-    while True:
-        if current_nodes:
-            node = current_nodes.pop(0)
-
-            if type(node) is dict:
-                is_block_element = node['tag'] in BLOCK_ELEMENTS
-                if is_block_element:
-                    last_text_node = None
-
-                new_children.append(node)
-
-                node_children = node.get('children')
-
-                if node_children:
-                    stack.append((current_nodes, new_children))
-                    current_nodes = node_children
-                    new_children = []
-                    node['children'] = new_children
-            else:
-                node = RE_WHITESPACE.sub(' ', node)
-
-                if last_text_node is None or last_text_node.endswith(' '):
-                    node = node.lstrip(' ')
-
-                if node:
-                    last_text_node = node
-                    new_children.append(node)
-                else:
-                    last_text_node = None
-
-        if not current_nodes:
-            if stack:
-                current_nodes, new_children = stack.pop()
-            else:
-                break
-
-    return new_nodes, last_text_node
+    if not nodes:
+        return [], last_text_node
+    
+    cleaned_nodes = []
+    current_last_text_node = last_text_node
+    
+    for i, node in enumerate(nodes):
+        if isinstance(node, basestring):
+            # Normalize whitespace in text nodes
+            normalized = RE_WHITESPACE.sub(' ', node)
+            
+            # If this is the first node and we have a previous text node,
+            # or if the previous node was a block element, strip leading whitespace
+            if (i == 0 and current_last_text_node is not None) or \
+               (i > 0 and isinstance(cleaned_nodes[-1], dict) and 
+                cleaned_nodes[-1]['tag'] in BLOCK_ELEMENTS):
+                normalized = normalized.lstrip()
+            
+            # If this is the last node or next node is a block element, strip trailing whitespace
+            if (i == len(nodes) - 1) or \
+               (i < len(nodes) - 1 and isinstance(nodes[i + 1], dict) and 
+                nodes[i + 1]['tag'] in BLOCK_ELEMENTS):
+                normalized = normalized.rstrip()
+            
+            if normalized:
+                cleaned_nodes.append(normalized)
+                current_last_text_node = normalized
+            
+        else:
+            # Dictionary node (HTML element)
+            cleaned_node = {'tag': node['tag']}
+            
+            if 'attrs' in node:
+                cleaned_node['attrs'] = node['attrs']
+            
+            if 'children' in node:
+                # Recursively clean children
+                cleaned_children, current_last_text_node = clear_whitespace_nodes(
+                    node['children'], current_last_text_node
+                )
+                if cleaned_children:
+                    cleaned_node['children'] = cleaned_children
+            
+            cleaned_nodes.append(cleaned_node)
+    
+    return cleaned_nodes, current_last_text_node
 
 
 def html_to_nodes(html_content):
