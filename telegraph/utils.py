@@ -106,14 +106,6 @@ class HtmlToNodesParser(HTMLParser):
     def handle_entityref(self, name):
         self.add_str_node(chr(name2codepoint[name]))
 
-    def handle_charref(self, name):
-        if name.startswith('x'):
-            c = chr(int(name[1:], 16))
-        else:
-            c = chr(int(name))
-
-        self.add_str_node(c)
-
     def get_nodes(self):
         if self.parent_nodes:
             not_closed_tag = self.parent_nodes[-1][-1]['tag']
