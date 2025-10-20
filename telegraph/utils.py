@@ -232,7 +232,7 @@ def nodes_to_html(nodes):
                    last_el.startswith('<{}'.format(closed_tag)) and \
                    not last_el.endswith('/>'):
 
-                    html_content[-1] = last_el[:-1] + '/>'
+                    html_content[-1] = '/>' + last_el[:-1]
                 else:
                     html_content.append('</{}>'.format(closed_tag))
 
