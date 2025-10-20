@@ -60,10 +60,8 @@ class HtmlToNodesParser(HTMLParser):
             self.current_nodes.append(s)
 
     def handle_starttag(self, tag, attrs_list):
-        if tag not in ALLOWED_TAGS:
-            raise NotAllowedTag('%s tag is not allowed' % tag)
 
-        node = {'tag': tag}
+        self.current_nodes.append(node)
 
         if attrs_list:
             attrs = {}
@@ -72,12 +70,14 @@ class HtmlToNodesParser(HTMLParser):
                 attrs[attr] = value
 
             node['attrs'] = attrs
-
-        self.current_nodes.append(node)
+        if tag not in ALLOWED_TAGS:
+            raise NotAllowedTag('%s tag is not allowed' % tag)
 
         if tag not in VOID_ELEMENTS:
             self.parent_nodes.append(self.current_nodes)
             self.current_nodes = node['children'] = []
+
+        node = {'tag': tag}
 
     def handle_endtag(self, tag):
         if tag in VOID_ELEMENTS:
