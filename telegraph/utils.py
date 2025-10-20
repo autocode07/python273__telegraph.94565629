@@ -88,8 +88,6 @@ class HtmlToNodesParser(HTMLParser):
                 tag
             ))
 
-        self.current_nodes = self.parent_nodes.pop()
-
         last_node = self.current_nodes[-1]
 
         if last_node['tag'] != tag:
