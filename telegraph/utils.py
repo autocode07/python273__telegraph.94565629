@@ -41,7 +41,7 @@ BLOCK_ELEMENTS = {
 }
 
 
-class HtmlToNodesParser(HTMLParser):
+class HtmlToNodesParser():
     def __init__(self):
         HTMLParser.__init__(self)
 
